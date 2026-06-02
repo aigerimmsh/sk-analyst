@@ -1,33 +1,19 @@
 import React, { useState } from 'react'
 import UploadZone from './components/UploadZone'
 import AnalysisReportView from './components/AnalysisReport'
-import ApiKeyInput from './components/ApiKeyInput'
 import { AnalysisReport } from './types'
 import { parseDocument } from './lib/parseDocument'
 import { analyzeDocument } from './lib/analyze'
 import { AlertCircle, RotateCcw } from 'lucide-react'
 
-const STORAGE_KEY = 'sk_analyst_api_key'
-
 export default function App() {
-  const [apiKey, setApiKey] = useState(() => localStorage.getItem(STORAGE_KEY) ?? '')
   const [loading, setLoading] = useState(false)
   const [loadingStep, setLoadingStep] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [report, setReport] = useState<AnalysisReport | null>(null)
   const [filename, setFilename] = useState('')
 
-  const handleApiKey = (key: string) => {
-    setApiKey(key)
-    localStorage.setItem(STORAGE_KEY, key)
-  }
-
   const handleFile = async (file: File) => {
-    if (!apiKey.startsWith('sk-ant-')) {
-      setError('Введите корректный Anthropic API ключ (начинается с sk-ant-)')
-      return
-    }
-
     setLoading(true)
     setError(null)
     setReport(null)
@@ -37,12 +23,10 @@ export default function App() {
       setLoadingStep('Читаю документ...')
       const text = await parseDocument(file)
 
-      if (!text.trim()) {
-        throw new Error('Документ пустой или не удалось извлечь текст')
-      }
+      if (!text.trim()) throw new Error('Документ пустой или не удалось извлечь текст')
 
       setLoadingStep('Анализирую через Claude AI...')
-      const result = await analyzeDocument(text, file.name, apiKey)
+      const result = await analyzeDocument(text, file.name)
       setReport(result)
     } catch (e: any) {
       setError(e?.message ?? 'Неизвестная ошибка')
@@ -85,9 +69,6 @@ export default function App() {
               <h1 className="text-3xl font-bold text-gray-900 mb-2">Анализ корпоративных документов</h1>
               <p className="text-gray-500">Загрузите поручение, письмо, протокол или презентацию — получите готовый аналитический разбор за минуту.</p>
             </div>
-
-            <ApiKeyInput apiKey={apiKey} onChange={handleApiKey} />
-
             <UploadZone onFile={handleFile} loading={loading} loadingStep={loadingStep} />
           </>
         )}

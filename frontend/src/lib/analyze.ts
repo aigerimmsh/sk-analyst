@@ -31,16 +31,19 @@ const SYSTEM_PROMPT = `Ты — опытный аналитик АО «Самр�
   "memo": "Краткая справка руководству (не более 1 страницы)"
 }`
 
+const API_KEY = import.meta.env.VITE_ANTHROPIC_API_KEY ?? ''
+
 export async function analyzeDocument(
   text: string,
   filename: string,
-  apiKey: string
 ): Promise<AnalysisReport> {
+  if (!API_KEY) throw new Error('API ключ не настроен. Добавьте VITE_ANTHROPIC_API_KEY в GitHub Secrets.')
+
   const response = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'x-api-key': apiKey,
+      'x-api-key': API_KEY,
       'anthropic-version': '2023-06-01',
       'anthropic-dangerous-direct-browser-access': 'true',
     },
