@@ -5,9 +5,10 @@ import { Upload, FileText, Loader2 } from 'lucide-react'
 interface Props {
   onFile: (file: File) => void
   loading: boolean
+  loadingStep?: string
 }
 
-export default function UploadZone({ onFile, loading }: Props) {
+export default function UploadZone({ onFile, loading, loadingStep }: Props) {
   const onDrop = useCallback((files: File[]) => {
     if (files[0]) onFile(files[0])
   }, [onFile])
@@ -37,22 +38,21 @@ export default function UploadZone({ onFile, loading }: Props) {
         {loading ? (
           <>
             <Loader2 className="w-12 h-12 text-brand-500 animate-spin" />
-            <p className="text-lg font-medium text-gray-700">Анализирую документ...</p>
+            <p className="text-lg font-medium text-gray-700">{loadingStep || 'Обрабатываю...'}</p>
             <p className="text-sm text-gray-500">Обычно занимает 30–60 секунд</p>
           </>
         ) : (
           <>
-            {isDragActive ? (
-              <FileText className="w-12 h-12 text-brand-500" />
-            ) : (
-              <Upload className="w-12 h-12 text-gray-400" />
-            )}
+            {isDragActive
+              ? <FileText className="w-12 h-12 text-brand-500" />
+              : <Upload className="w-12 h-12 text-gray-400" />
+            }
             <div>
               <p className="text-lg font-medium text-gray-700">
                 {isDragActive ? 'Отпустите файл' : 'Загрузите корпоративный документ'}
               </p>
               <p className="text-sm text-gray-500 mt-1">
-                Перетащите или нажмите для выбора · PDF, DOCX, TXT · до 20 МБ
+                Перетащите или нажмите · PDF, DOCX, TXT · до 20 МБ
               </p>
             </div>
           </>
